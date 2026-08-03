@@ -3,6 +3,7 @@
 from sqlalchemy import select, func, cast, Numeric, Integer
 import requests
 
+from constants.cdn import CDragon
 from db.engine import ENGINE
 from db.models import (
     players_table, summoner_rift_table, aram_table, arena_table, match_table,
@@ -10,9 +11,7 @@ from db.models import (
 )
 
 PARTICIPANTS_TABLES = [summoner_rift_table, aram_table, arena_table]
-QUEUES_URL = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/queues.json"
 _queues_index: dict[int, dict] = {}
-
 
 
 
@@ -99,11 +98,11 @@ def get_match_participants(match_id: str, queue_id: int) -> list[dict]:
 
     return []
 
-def get_summoner_spell_name(summoner_spell_id: int) -> str:
-    """Retourne le nom du sort d'invocateur correspondant à l'ID fourni."""
+def get_summoner_spell_icon(summoner_spell_id: int) -> str:
+    """Retourne l'URL du sort d'invocateur correspondant à l'ID fourni."""
     with ENGINE.connect() as conn:
         row = conn.execute(
-            select(summoner_spells_table.c.name)
+            select(summoner_spells_table.c.icon_url)
             .where(summoner_spells_table.c.id == summoner_spell_id)
         ).scalar()
     return row or ""
@@ -134,7 +133,7 @@ def _load_queues() -> None:
     global _queues_index
     if _queues_index:
         return
-    response = requests.get(QUEUES_URL, timeout=10)
+    response = requests.get(CDragon.QUEUES_URL, timeout=10)
     response.raise_for_status()
     _queues_index = {d["id"]: d for d in response.json()}
 

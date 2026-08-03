@@ -1,11 +1,10 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QGridLayout, QProgressBar
 from PySide6.QtCore import Qt
 
+from constants.cdn import CDragon
 from services.image_loader import ImageLoader
 
-RANK_EMBLEM_URL = (
-    "https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/ranked-emblem"
-)
+
 
 
 class RankedSolo(QWidget):
@@ -40,9 +39,9 @@ class RankedSolo(QWidget):
         rank_icon_label.setObjectName("SoloQRankIcon")
         grid_layout.addWidget(rank_icon_label, 0, 0, 4, 1)
 
-        icon_url = f"{RANK_EMBLEM_URL}/emblem-{tier.lower()}.png"
+        icon_url = f"{CDragon.RANKED_EMBLEMS}/{tier.lower()}.png"
         ImageLoader().load(icon_url, lambda pixmap, lbl=rank_icon_label: lbl.setPixmap(
-            pixmap.scaled(75, 75, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            pixmap.scaled(60, 60, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         ))
 
         lbl_rank = QLabel(f"{tier.capitalize()} {roman.get(rank, '')}")

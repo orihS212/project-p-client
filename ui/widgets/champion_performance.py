@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QGridLayout
 from PySide6.QtCore import Qt
 
-from services.ddragon import get_latest_version
+from services.ddragon import champion_icon
 from services.image_loader import ImageLoader
 
 
@@ -29,9 +29,7 @@ class ChampionPerformance(QWidget):
         icon_label.setObjectName("ChampPerfIcon")
         grid_layout.addWidget(icon_label, 0, 0, 2, 1)
 
-        version = get_latest_version()
-        icon_url = f"https://ddragon.leagueoflegends.com/cdn/{version}/img/champion/{champion_name}.png"
-        ImageLoader().load(icon_url, lambda pixmap, lbl=icon_label: lbl.setPixmap(
+        ImageLoader().load(champion_icon(champion_name), lambda pixmap, lbl=icon_label: lbl.setPixmap(
             pixmap.scaled(32, 32, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         ))
 
