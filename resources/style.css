@@ -1,0 +1,211 @@
+QFrame#ProjetP {
+       border: 1px solid #3c3c41;
+       background-color: #0e1015;
+       border-radius: 8px;
+}
+
+QWidget#Widget1,
+QWidget#Widget2Container {
+    background-color: #0e1015;
+}
+
+
+QFrame#MatchWidgetVictory,
+QFrame#MatchWidgetDefeat,
+QFrame#MatchWidgetUnknown,
+QFrame#RankFrame,
+QFrame#ChampFrame {
+    background-color: #13151B;
+    border: 1px solid #3c3c41;
+    border-radius: 5px;
+}
+
+
+/* Gradient pour les victoires - du coin haut gauche vers le centre-droite (léger) */
+QFrame#MatchWidgetVictory {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                stop:0 rgba(48, 217, 195, 0.1),
+                stop:0.2 rgba(48, 217, 195, 0.03),
+                stop:0.5 rgba(48, 217, 195, 0.01),
+                stop:1 rgba(19, 21, 27, 0.5));
+}
+
+/* Gradient pour les défaites - du coin haut gauche vers le centre-droite (léger) */
+QFrame#MatchWidgetDefeat {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                stop:0 rgba(223, 58, 58, 0.10),
+                stop:0.2 rgba(223, 58, 58, 0.05),
+                stop:0.5 rgba(223, 58, 58, 0.02),
+                stop:1 rgba(19, 21, 27, 1));
+}
+
+QWidget#TeamWidget,
+QWidget#ChampionPerformance {
+    background: transparent;
+}
+
+QToolButton[role="player-selector"] {
+    background-color: transparent;
+    border: none;
+}
+
+QToolButton[role="player-selector"]::menu-indicator {
+    image: none;
+    width: 0;
+}
+
+QToolButton[role="player-selector"]:pressed {
+    padding: 0;
+    margin: 0;
+}
+
+
+QMenu#PlayerSelectorMenu::item {
+    padding: 10px;
+    background-color: #13151B;
+}
+
+QMenu#PlayerSelectorMenu {
+    background-color: #13151B;
+    border: 1px solid #2A2D33;
+    margin: 0;
+    padding: 0;
+}
+
+
+QLabel {
+    background: none;
+    margin: 0px;
+    padding: 0px;
+}
+
+QLabel#LabelSummonerName {
+    font-weight:bold;
+    font-size: 18px;
+}
+
+QLabel#ChampionPlayedVictory,
+QLabel#ChampionPlayedDefeat {
+    width: 50px;
+    height: 50px;
+}
+
+QLabel#ChampionPlayedVictory {
+    border: 2px solid #30D9D3;
+    border-radius: 3px;
+}
+
+QLabel#ChampionPlayedDefeat {
+    border: 2px solid #DF3A3A;
+    border-radius: 3px;
+}
+
+
+#WinratePositive {
+    color: #30D9D3;
+}
+
+#WinrateNegative {
+    color: #DF3A3A;
+}
+
+QLabel#lbl_solo,
+QLabel#ChampionName,
+QLabel#KDA,
+QLabel#DamagePerMinute,
+QLabel#GameResultVictory,
+QLabel#GameResultDefeat,
+QLabel#GameResultUnknown {
+    font-weight:bold;
+}
+
+QLabel#GameResultVictory {
+    color: #30D9D3;
+}
+
+QLabel#GameResultDefeat {
+    color: #DF3A3A;
+}
+
+QLabel#item,
+QLabel#itemTrinket,
+QLabel#SummonerSpell,
+QLabel#Runes,
+QLabel#PlayerPix {
+    width: 25px;
+    height: 25px;
+}
+
+QLabel#KdaDetails,
+QLabel#DamageDealt,
+QLabel#GameMode,
+QLabel#GameDuration,
+QLabel#GameEndTime {
+    color: #a0a0a0;
+    font-size: 12px;
+}
+
+QLabel#SummonerName {
+    color: #e0e0e0;
+    font-size: 11px;
+}
+
+QPushButton {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 20px;
+}
+
+QPushButton#ButtonMinimize {
+    padding-bottom: 15px;
+}
+
+QPushButton:hover {
+    background-color: #404040;
+}
+
+QPushButton#ButtonClose:hover {
+    background-color: #dd364d;
+    border-top-right-radius: 8px;
+}
+
+/* ScrollBar normale */
+QScrollBar:vertical {
+    border: none;
+    background: #0e1015;
+    width: 10px;
+    margin: 0;
+    border-radius: 1px;
+}
+
+QScrollBar::handle:vertical {
+    background: #0e1015;
+    min-height: 20px;
+    border-radius: 1px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #2A2D33;
+}
+
+QScrollBar::handle:vertical:pressed {
+    background: #2A2D33;
+}
+
+/* ScrollBar avec propriété scrolling */
+QScrollBar[scrolling="true"]::handle:vertical {
+    background: #2A2D33;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    border: none;
+    background: none;
+    height: 0;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: none;
+}
