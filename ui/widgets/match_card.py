@@ -228,18 +228,6 @@ class MatchCard(QFrame):
         ))
 
 
-        # try:
-        #     pixmap = QPixmap(os.path.join(CHAMPIONS_ICONS_DIR, f"{self.champion_name}.png"))
-        #     if pixmap.isNull():
-        #         raise FileNotFoundError
-        #     scaled_pixmap = pixmap.scaled(50, 50, Qt.AspectRatioMode.KeepAspectRatio,
-        #                                   Qt.TransformationMode.SmoothTransformation)
-        #
-        #     self.champion_played_icon.setPixmap(scaled_pixmap)
-        #     self.champion_played_icon.setFixedSize(scaled_pixmap.size())
-        # except FileNotFoundError:
-        #     self.champion_played_icon.setStyleSheet("background-color: #880000; border-radius: 5px;")
-        #     self.champion_played_icon.setFixedSize(50, 50)
         self.champion_played_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.champion_played_icon.setObjectName(f"ChampionPlayed{game_result_as_player(self.game_result)}")
         self.champion_played_layout.addWidget(self.champion_played_icon)
@@ -371,7 +359,3 @@ class MatchCard(QFrame):
         self._load_participants()
 
         self.match_widget_top_layout.addLayout(self.team_composition_container)
-
-
-
-

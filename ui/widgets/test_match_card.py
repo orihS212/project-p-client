@@ -1,3 +1,9 @@
+"""
+Test pour le match_card
+Ce qui est intéressant est le comportement visuel de la fenêtre de l'app avec la bordure,
+c'est le comportement que je souhaite appliquer sur l'app finale.
+"""
+
 import sys
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QScrollArea
 

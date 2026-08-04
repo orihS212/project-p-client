@@ -2,8 +2,8 @@ from PySide6.QtGui import QPixmap, QIcon
 from PySide6.QtWidgets import QToolButton
 from PySide6.QtCore import Signal
 
-from menu import MyMenu
-from main import BURGER_MENU_PATH, BURGER_MENU_HOVER_PATH
+from ui.widgets.menu import MyMenu
+from constants.paths import BURGER_MENU_PATH, BURGER_MENU_HOVER_PATH
 
 
 class PlayerSelectorButton(QToolButton):

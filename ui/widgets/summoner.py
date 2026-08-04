@@ -2,7 +2,6 @@ from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel
 from PySide6.QtCore import Qt, Signal
 
 from constants.cdn import CDragon
-from services.ddragon import profile_icon
 from services.image_loader import ImageLoader
 from ui.widgets.player_selector_button import PlayerSelectorButton
 

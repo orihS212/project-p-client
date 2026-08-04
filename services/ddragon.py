@@ -15,6 +15,8 @@ def get_latest_version() -> str:
 
 
 def champion_icon(champion_name: str) -> str:
+    _fiddlesticks_fix = {"FiddleSticks": "Fiddlesticks"}
+    champion_name = _fiddlesticks_fix.get(champion_name, champion_name)
     version = get_latest_version()
     return f"{DDragon.BASE}/cdn/{version}/img/champion/{champion_name}.png"
 
