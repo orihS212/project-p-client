@@ -16,7 +16,6 @@ class Titlebar(QFrame):
         self.setFixedHeight(45)
 
         self.lbl_logo = create_pixmap(
-            self,
             object_name="logo",
             path=logo_path,
             size=45

@@ -1,4 +1,4 @@
-from PySide6.QtCore import QObject, QUrl, QStandardPaths
+from PySide6.QtCore import QObject, QUrl, QStandardPaths, Signal
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkDiskCache
 from PySide6.QtGui import QPixmap
 
@@ -7,6 +7,8 @@ class ImageLoader(QObject):
     """Singleton gérant le téléchargement et le cache disque des images distantes via leurs URLs CDN."""
     _instance = None
 
+    # Émis lorsqu'il n'y a plus aucune image en cours de chargement
+    idle = Signal()
 
     def __new__(cls, *args, **kwargs):
         if cls._instance is None:
@@ -17,6 +19,7 @@ class ImageLoader(QObject):
     def __init__(self):
         if getattr(self, "_initialized", False):
             return
+
         super().__init__()
         self._initialized = True
 
@@ -30,6 +33,11 @@ class ImageLoader(QObject):
 
 
         self._pending: dict[str, list] = {}
+
+    @property
+    def pending_count(self) -> int:
+        """Nombre d'URLs actuellement en cours de chargement."""
+        return len(self._pending)
 
 
     def load(self, url: str, callback):
@@ -68,3 +76,6 @@ class ImageLoader(QObject):
         callbacks = self._pending.pop(url, [])
         for cb in callbacks:
             cb(pixmap)
+
+        if not self._pending:
+            self.idle.emit()

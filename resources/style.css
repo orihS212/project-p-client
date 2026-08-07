@@ -1,14 +1,31 @@
 QFrame#ProjetP {
-       border: 1px solid #3c3c41;
-       background-color: #0e1015;
-       border-radius: 8px;
+    border: 1px solid #3c3c41;
+    background-color: #13151B;
+    border-radius: 5px;
+
 }
 
-QWidget#Widget1,
-QWidget#Widget2Container {
+QWidget#Widget1 {
+    background-color: #13151B;
+    border-bottom: 1px solid #3c3c41;
+}
+
+
+QWidget#Widget2,
+ScrollAreaHistory {
     background-color: #0e1015;
+    border-radius: 5px;
 }
 
+
+QFrame#Titlebar {
+    background-color: #13151B;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 0px;
+    border: none;
+}
 
 QFrame#MatchWidgetVictory,
 QFrame#MatchWidgetDefeat,
@@ -150,6 +167,15 @@ QLabel#SummonerName {
     font-size: 11px;
 }
 
+QLabel#LevelBadge {
+    background-color: #0e1015;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 6px;
+    padding: 1px 5px;
+}
+
 QPushButton {
     border: none;
     background: transparent;
@@ -167,10 +193,9 @@ QPushButton:hover {
 
 QPushButton#ButtonClose:hover {
     background-color: #dd364d;
-    border-top-right-radius: 8px;
+    border-top-right-radius: 5px;
 }
 
-/* ScrollBar normale */
 QScrollBar:vertical {
     border: none;
     background: #0e1015;

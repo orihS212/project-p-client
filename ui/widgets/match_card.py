@@ -57,7 +57,7 @@ class MatchCard(QFrame):
         self.game_version = data.get("gameVersion", 0)
         self.setup_ui()
 
-        self.setBaseSize(860, 150)
+        self.setBaseSize(800, 150)
         self.setFixedWidth(800)
 
     def _load_participants(self):
