@@ -5,8 +5,6 @@ from constants.cdn import CDragon
 from services.image_loader import ImageLoader
 
 
-
-
 class RankedSolo(QWidget):
     def __init__(self, data: dict):
         super().__init__()

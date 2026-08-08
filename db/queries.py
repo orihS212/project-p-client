@@ -14,7 +14,6 @@ PARTICIPANTS_TABLES = [summoner_rift_table, aram_table, arena_table]
 _queues_index: dict[int, dict] = {}
 
 
-
 def get_random_player() -> dict:
     """Retourne un joueur de la table 'players' de manière aléatoire."""
     with ENGINE.connect() as conn:
@@ -22,7 +21,6 @@ def get_random_player() -> dict:
             select(players_table).order_by(func.random()).limit(1)
         ).mappings().fetchone()
     return dict(row) if row else {}
-
 
 def get_player(game_name: str, tag_line: str) -> dict | None:
     """Retourne les données d'un joueur à partir de son identifiant Riot (gameName#tagLine)."""
@@ -35,7 +33,6 @@ def get_player(game_name: str, tag_line: str) -> dict | None:
         ).mappings().first()
     return dict(row) if row else None
 
-
 def get_all_players() -> list[dict]:
     """Retourne tous les joueurs de la table 'players'."""
     with ENGINE.connect() as conn:
@@ -43,7 +40,6 @@ def get_all_players() -> list[dict]:
             select(players_table)
         ).mappings().fetchall()
     return [dict(r) for r in rows]
-
 
 def get_match_history(puuid: str, limit: int) -> list[dict]:
     """Retourne les données des N derniers matchs d'un joueur, toutes tables confondues."""
@@ -61,7 +57,6 @@ def get_match_history(puuid: str, limit: int) -> list[dict]:
 
     results.sort(key=lambda r: r["gameCreation"], reverse=True)
     return results[:limit]
-
 
 def get_match_participants(match_id: str, queue_id: int) -> list[dict]:
     """Retourne les données des joueurs d'un match en fonction du type de partie."""
@@ -107,7 +102,6 @@ def get_summoner_spell_icon(summoner_spell_id: int) -> str:
         ).scalar()
     return row or ""
 
-
 def get_rune_icon(rune_id: int) -> str:
     """Retourne l'URL de l'icône de la rune correspondant à l'ID fourni."""
     with ENGINE.connect() as conn:
@@ -116,7 +110,6 @@ def get_rune_icon(rune_id: int) -> str:
             .where(runes_reforged_table.c.id == rune_id)
         ).scalar()
     return row or ""
-
 
 def get_augment_icon(augment_id: int) -> str:
     """Retourne l'URL de l'icône (large) de l'augment correspondant à l'ID fourni."""
@@ -127,7 +120,6 @@ def get_augment_icon(augment_id: int) -> str:
         ).scalar()
     return row or ""
 
-
 def _load_queues() -> None:
     """Charge et met en cache mémoire l'index des queues depuis CDragon."""
     global _queues_index
@@ -137,13 +129,11 @@ def _load_queues() -> None:
     response.raise_for_status()
     _queues_index = {d["id"]: d for d in response.json()}
 
-
 def get_mode_from_queue(queue_id: int) -> str | None:
     """Retourne le nom du mode correspondant à l'ID fourni."""
     _load_queues()
     queue = _queues_index.get(queue_id)
     return queue.get("name") if queue else None
-
 
 def get_sr_champion_winrate(puuid: str, champion_name: str) -> dict:
     """Retourne le taux de victoire d'un joueur avec un champion."""
@@ -169,7 +159,6 @@ def get_sr_champion_winrate(puuid: str, champion_name: str) -> dict:
         "winrate": round(wins / total * 100, 1) if total else 0.0,
     }
 
-
 def get_champion_performance_sr(puuid: str, nbr_champions: int = 3) -> list[dict]:
     """Retourne les stats agrégées d'un joueur par champion en Summoner's Rift."""
     with ENGINE.connect() as conn:
@@ -191,7 +180,6 @@ def get_champion_performance_sr(puuid: str, nbr_champions: int = 3) -> list[dict
         ).mappings().fetchall()
     return [dict(r) for r in rows]
 
-
 def get_player_ranks(puuid: str) -> dict[str, int]:
     """Retourne les rangs d'un joueur."""
     with ENGINE.connect() as conn:
@@ -199,7 +187,6 @@ def get_player_ranks(puuid: str) -> dict[str, int]:
             select(players_ranks_table).where(players_ranks_table.c.puuid == puuid)
         ).mappings().fetchall()
     return {row["queueType"]:dict(row) for row in rows}
-
 
 if __name__ == "__main__":
     test = get_player_ranks("2TECz2BQkcrY_zDXJkVACqdovbfR7LigIcoxD25OJP-Uf01wU2uvcvjc4UepgPCxu4wL3fFByYA6Kw")

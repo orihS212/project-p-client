@@ -15,7 +15,6 @@ class ImageLoader(QObject):
             cls._instance = super().__new__(cls)
         return cls._instance
 
-
     def __init__(self):
         if getattr(self, "_initialized", False):
             return
@@ -31,14 +30,12 @@ class ImageLoader(QObject):
         cache.setMaximumCacheSize(200 * 1024 * 1024)
         self.manager.setCache(cache)
 
-
         self._pending: dict[str, list] = {}
 
     @property
     def pending_count(self) -> int:
         """Nombre d'URLs actuellement en cours de chargement."""
         return len(self._pending)
-
 
     def load(self, url: str, callback):
         """Demande le chargement d'une image depuis son URL.
@@ -62,7 +59,6 @@ class ImageLoader(QObject):
 
         reply = self.manager.get(request)
         reply.finished.connect(lambda: self._on_finished(reply, url))
-
 
     def _on_finished(self, reply, url):
         pixmap = QPixmap()

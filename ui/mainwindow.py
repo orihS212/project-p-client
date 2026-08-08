@@ -1,4 +1,3 @@
-
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QScrollArea, QFrame
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
@@ -19,6 +18,7 @@ from ui.widgets.summoner import Summoner
 from ui.widgets.titlebar import Titlebar
 
 WIDTH = 1110
+
 
 class MainWindow(QFrame):
     """Conteneur englobant qui n'affiche rien."""
@@ -66,7 +66,6 @@ class ProjetP(QFrame):
         self.main_layout = QVBoxLayout(self.central_widget)
         self.main_layout.setContentsMargins(0, 0, 0, 0)
         self.main_layout.setSpacing(0)
-
 
         self.title_bar = Titlebar(self.window(), str(TITLE_LOGO_PATH))
         self.main_layout.addWidget(self.title_bar)
@@ -145,7 +144,6 @@ class ProjetP(QFrame):
 
         self._db_task_finished()
 
-
     def _db_task_finished(self):
         self._loading_db_tasks -= 1
 
@@ -181,7 +179,6 @@ class ProjetP(QFrame):
         self.summoner_layout = QHBoxLayout(summoner_frame)
 
     def create_widget2(self):
-        # 1. ScrollArea englobante
         self.scr_history = QScrollArea()
         self.scr_history.setObjectName("ScrollAreaHistory")
         self.scr_history.setWidgetResizable(True)
@@ -191,7 +188,6 @@ class ProjetP(QFrame):
         self.scr_history.setVerticalScrollBar(custom_scrollbar)
         custom_scrollbar.setSingleStep(25)
 
-        # 2. Conteneur principal (Widget2)
         widget2 = QWidget()
         widget2.setObjectName("Widget2")
 
@@ -199,7 +195,6 @@ class ProjetP(QFrame):
         widget2_layout.setContentsMargins(10, 10, 10, 10)
         widget2_layout.setSpacing(10)
 
-        # 3. Colonne de gauche (Rank + Champ Performance)
         left_frame = QFrame()
         left_frame.setObjectName("Widget2LeftFrame")
         left_layout = QVBoxLayout(left_frame)
@@ -207,7 +202,6 @@ class ProjetP(QFrame):
         left_layout.setSpacing(10)
         left_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
-        # Frame des Rangs
         rank_frame = QFrame()
         rank_frame.setFixedSize(260, 130)
         rank_frame.setObjectName("RankFrame")
@@ -216,14 +210,12 @@ class ProjetP(QFrame):
         self.ranked_layout.setSpacing(0)
         left_layout.addWidget(rank_frame)
 
-        # Frame des Performances Champion
         champ_frame = QFrame()
         champ_frame.setFixedSize(260, 180)
         champ_frame.setObjectName("ChampFrame")
         self.champ_frame_layout = QVBoxLayout(champ_frame)
         left_layout.addWidget(champ_frame)
 
-        # 4. Colonne de droite (Liste des Matchs)
         matches_container = QWidget()
         matches_container.setObjectName("MatchesContainer")
         self.scroll_area_layout = QVBoxLayout(matches_container)
@@ -231,13 +223,10 @@ class ProjetP(QFrame):
         self.scroll_area_layout.setSpacing(10)
         self.scroll_area_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
-        # 5. Assemblage dans Widget2
         widget2_layout.addStretch()
         widget2_layout.addWidget(left_frame)
         widget2_layout.addWidget(matches_container)
         widget2_layout.addStretch()
 
-
-        # 6. Affectation à la ScrollArea
         self.scr_history.setWidget(widget2)
         self.main_layout.addWidget(self.scr_history)

@@ -14,7 +14,6 @@ QWidget#Widget1 {
 QWidget#Widget2,
 ScrollAreaHistory {
     background-color: #0e1015;
-    border-radius: 5px;
 }
 
 
@@ -194,6 +193,17 @@ QPushButton:hover {
 QPushButton#ButtonClose:hover {
     background-color: #dd364d;
     border-top-right-radius: 5px;
+}
+
+QWidget#LoadingOverlay {
+    background-color: #0e1015;
+    border: 1px solid #3c3c41;
+    border-radius: 5px;
+}
+
+QLabel#LoadingText {
+    color: white;
+    background: transparent;
 }
 
 QScrollBar:vertical {

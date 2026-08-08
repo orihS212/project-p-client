@@ -3,7 +3,6 @@ class DDragon:
 
     VERSIONS = f"{BASE}/api/versions.json"
 
-    # champion_icon = fonction dans services.ddragon.py
 
 class CDragon:
     BASE = "https://raw.communitydragon.org/latest"
@@ -22,4 +21,3 @@ class CDragon:
     # JSON des queues pour match avec un identifiant
     QUEUES_URL_FULL = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/queues.json"
     QUEUES_URL = f"{BASE}/plugins/rcp-be-lol-game-data/global/default/v1/queues.json"
-

@@ -78,7 +78,6 @@ class MatchCard(QFrame):
         else:
             self._setup_standard_composition(participants)
 
-
     def _setup_standard_composition(self, participants: list[dict]):
         position_order = {"TOP": 0, "JUNGLE": 1, "MIDDLE": 2, "BOTTOM": 3, "UTILITY": 4, "": 5}
         participants.sort(key=lambda p: (p["teamId"], position_order.get(p.get("teamPosition", ""), 5)))
@@ -112,7 +111,8 @@ class MatchCard(QFrame):
                 participant.get("displayName", "Unknown"), row, 0
             )
 
-    def create_player_widgets(self, layout, champion_name, summoner_name, row, col):
+    @staticmethod
+    def create_player_widgets(layout, champion_name, summoner_name, row, col):
         """Crée les widgets pour un joueur et les ajoute au layout."""
         icon_label = QLabel()
         icon_label.setObjectName("PlayerPix")
@@ -124,8 +124,8 @@ class MatchCard(QFrame):
         lbl_summoner_name.setObjectName("SummonerName")
         layout.addWidget(lbl_summoner_name, row, col + 1)
 
-
-    def create_item_widgets(self, layout, item_id, row, col):
+    @staticmethod
+    def create_item_widgets(layout, item_id, row, col):
         """Crée les widgets des items de fin de partie."""
         if item_id == 0:
             item_id = 7050  # slot vide
@@ -143,7 +143,6 @@ class MatchCard(QFrame):
             row, col = positions[i]
             self.create_item_widgets(layout, item_id, row, col)
 
-
     def setup_spells_and_augments_display(self):
         """Modifie l'affichage à envoyer selon le type de partie."""
         if self.queue_id in (400, 420, 440, 700, 450, 720):
@@ -151,8 +150,8 @@ class MatchCard(QFrame):
         elif self.queue_id == 1700:
             self.display_arena_augments(self.runes_layout)
 
-
-    def add_summoner_spell_widget(self, layout, summoner_spell_id, row, col):
+    @staticmethod
+    def add_summoner_spell_widget(layout, summoner_spell_id, row, col):
         """Ajoute les widgets des sorts d'invocateurs sélectionnés au début de la partie."""
         icon_label = QLabel()
         icon_label.setObjectName("SummonerSpell")
@@ -161,8 +160,8 @@ class MatchCard(QFrame):
             pm.scaled(25, 25, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         ))
 
-
-    def add_rune_widget(self, layout, rune_id, row, col):
+    @staticmethod
+    def add_rune_widget(layout, rune_id, row, col):
         """Ajoute les widgets des runes sélectionnées au début de la partie."""
         icon_label = QLabel()
         icon_label.setObjectName("Runes")
@@ -179,7 +178,8 @@ class MatchCard(QFrame):
         self.add_rune_widget(layout, self.keystone, row=0, col=1)
         self.add_rune_widget(layout, self.sub_style, row=1, col=1)
 
-    def add_augments_widget(self, layout, augment_id, row, col):
+    @staticmethod
+    def add_augments_widget(layout, augment_id, row, col):
         """Ajoute les widgets des augmentations choisies lors d'une partie d'arène."""
         icon_label = QLabel()
         icon_label.setObjectName("Augments")
@@ -194,7 +194,6 @@ class MatchCard(QFrame):
         for i, augment_id in enumerate(self.augments):
             row, col = positions[i]
             self.add_augments_widget(layout, augment_id, row, col)
-
 
     def setup_ui(self):
         self.match_widget_full_layout = QHBoxLayout()
@@ -214,19 +213,15 @@ class MatchCard(QFrame):
         self.match_widget_top_layout.setContentsMargins(0, 0, 0, 0)
         self.match_widget_top_layout.setSpacing(0)
         self.match_widget_main_layout.addWidget(self.match_widget_top_frame)
-        # self.match_widget_main_layout.addLayout(self.match_widget_top_layout)
 
-        # --- Section champion joué ---
         self.champion_played_layout = QVBoxLayout()
         self.champion_played_layout.setContentsMargins(20, 20, 20, 20)
 
-        # Champion Icon
         self.champion_played_icon = QLabel()
 
         ImageLoader().load(champion_icon(self.champion_name), lambda pixmap, lbl=self.champion_played_icon: lbl.setPixmap(
             pixmap.scaled(50, 50, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
         ))
-
 
         self.champion_played_icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.champion_played_icon.setObjectName(f"ChampionPlayed{game_result_as_player(self.game_result)}")
@@ -236,10 +231,8 @@ class MatchCard(QFrame):
 
         self.match_widget_top_layout.addLayout(self.champion_played_layout)
 
-        # --- Section stats fin de partie ---
         self.match_end_stats_layout = QVBoxLayout()
 
-        # -- Section résumé de la partie --
         self.match_resume_layout = QHBoxLayout()
         self.match_resume_layout.setContentsMargins(0, 10, 0, 20)
         self.match_resume_layout.setSpacing(0)
@@ -270,11 +263,9 @@ class MatchCard(QFrame):
 
         self.match_end_stats_layout.addLayout(self.match_resume_layout)
 
-        # -- Section détail fin de partie --
         self.match_end_detail_layout = QHBoxLayout()
         self.match_end_detail_layout.setContentsMargins(0, 0, 0, 25)
 
-        # - Section KDA -
         self.kda_layout = QVBoxLayout()
 
         self.lbl_kda = QLabel(f"{self.kda_ratio:.1f} KDA")
@@ -288,7 +279,6 @@ class MatchCard(QFrame):
         self.match_end_detail_layout.addLayout(self.kda_layout)
         self.match_end_detail_layout.addSpacing(30)
 
-        # - Section DPM -
         self.damage_per_minute_layout = QVBoxLayout()
 
         self.lbl_damage_per_minute = QLabel(f"{self.dpm:.0f} DPM")
@@ -303,7 +293,6 @@ class MatchCard(QFrame):
         self.match_end_detail_layout.addLayout(self.damage_per_minute_layout)
         self.match_end_detail_layout.addSpacing(30)
 
-        # - Section Runes -
         self.runes_layout = QGridLayout()
         self.runes_layout.setSpacing(1)
 
@@ -312,7 +301,6 @@ class MatchCard(QFrame):
         self.match_end_detail_layout.addLayout(self.runes_layout)
         self.match_end_detail_layout.addSpacing(30)
 
-        # - Section Items -
         self.items_layout = QGridLayout()
         self.items_layout.setSpacing(3)
 
@@ -325,15 +313,12 @@ class MatchCard(QFrame):
 
         self.match_widget_top_layout.addLayout(self.match_end_stats_layout)
 
-        # --- Section Compositions d'équipe ---
-
         TEAM_WIDGET_WIDTH = 130
 
         self.team_composition_container = QHBoxLayout()
         self.team_composition_container.setContentsMargins(10, 5, 10, 5)
         self.team_composition_container.setSpacing(8)
 
-        # Équipe 1
         self.team1_widget = QWidget()
         self.team1_widget.setObjectName("TeamWidget")
         self.team1_widget.setFixedWidth(TEAM_WIDGET_WIDTH)
@@ -343,7 +328,6 @@ class MatchCard(QFrame):
         self.team1_layout.setVerticalSpacing(1)
         self.team1_layout.setColumnStretch(1, 1)
 
-        # Équipe 2
         self.team2_widget = QWidget()
         self.team2_widget.setObjectName("TeamWidget")
         self.team2_widget.setFixedWidth(TEAM_WIDGET_WIDTH)

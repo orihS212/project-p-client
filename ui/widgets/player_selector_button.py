@@ -23,7 +23,6 @@ class PlayerSelectorButton(QToolButton):
         self._menu.setObjectName("PlayerSelectorMenu")
         self.setMenu(self._menu)
 
-
         for player in players:
             game_name = player["gameName"]
             tag_line = player["tagLine"]

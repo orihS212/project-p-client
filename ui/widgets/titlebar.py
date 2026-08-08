@@ -33,7 +33,6 @@ class Titlebar(QFrame):
         self.btn_close.setObjectName("ButtonClose")
         self.btn_close.setFixedSize(30, 45)
 
-
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)

@@ -6,7 +6,6 @@ class WorkerSignals(QObject):
     finished = Signal(object)   # résultat de la requête
     error = Signal(str)         # message d'erreur
 
-
 class DBWorker(QRunnable):
     """Lance n'importe quelle fonction bloquante dans un thread séparé."""
     def __init__(self, fn: Callable, *args, **kwargs):

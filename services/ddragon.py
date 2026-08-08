@@ -13,7 +13,6 @@ def get_latest_version() -> str:
         _cached_version = response.json()[0]
     return _cached_version
 
-
 def champion_icon(champion_name: str) -> str:
     _fiddlesticks_fix = {"FiddleSticks": "Fiddlesticks"}
     champion_name = _fiddlesticks_fix.get(champion_name, champion_name)

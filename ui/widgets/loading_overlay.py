@@ -6,37 +6,19 @@ class LoadingOverlay(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.setAttribute(
-            Qt.WidgetAttribute.WA_StyledBackground,
-            True,
-        )
-
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #0e1015;
-            }
-
-            QLabel {
-                color: white;
-                background: transparent;
-            }
-        """)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground,True)
+        self.setObjectName("LoadingOverlay")
 
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.spinner = QLabel()
-        self.spinner.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-
         self.text = QLabel("Chargement...")
+        self.text.setObjectName("LoadingText")
         self.text.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        layout.addWidget(self.spinner)
         layout.addWidget(self.text)
 
         self.hide()
-
 
     def eventFilter(self, obj, event):
         if obj is self.parentWidget() and event.type() == QEvent.Type.Resize:
