@@ -49,9 +49,7 @@ class MainWindow(QFrame):
         self.projet_p.central_widget.setFixedWidth(new_width)
 
     def _enable_mouse_tracking(self, widget: QWidget):
-        """Active le mouse tracking récursivement : sans ça, les enfants ne
-        génèrent aucun événement de survol (nécessaire pour détecter les
-        bords même quand aucun bouton n'est enfoncé)."""
+        """Active le mouse tracking récursivement."""
         widget.setMouseTracking(True)
         for child in widget.findChildren(QWidget):
             child.setMouseTracking(True)
