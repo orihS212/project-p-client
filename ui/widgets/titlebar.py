@@ -21,7 +21,6 @@ class Titlebar(QFrame):
             size=45
         )
 
-
         self.btn_minimize = QPushButton("_")
         self.btn_minimize.setObjectName("ButtonMinimize")
         self.btn_minimize.setFixedSize(30, 45)

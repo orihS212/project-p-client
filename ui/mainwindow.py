@@ -1,5 +1,5 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QScrollArea, QFrame
-from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QScrollArea, QFrame, QApplication
+from PySide6.QtCore import Qt, QEvent
 from PySide6.QtGui import QIcon
 
 from constants.paths import LOGO_PATH, TITLE_LOGO_PATH
@@ -18,6 +18,7 @@ from ui.widgets.summoner import Summoner
 from ui.widgets.titlebar import Titlebar
 
 WIDTH = 1110
+BORDER_WIDTH = 4
 
 
 class MainWindow(QFrame):
@@ -26,7 +27,7 @@ class MainWindow(QFrame):
         super().__init__()
         self.setWindowTitle("Projet Prupru")
         self.setObjectName("MainWindow")
-        self.setMinimumSize(WIDTH, 600)
+        self.setMinimumSize(WIDTH+2, 600)
         self.setWindowFlags(Qt.FramelessWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
@@ -39,12 +40,66 @@ class MainWindow(QFrame):
         self.projet_p = ProjetP(self)
         outer_layout.addWidget(self.projet_p)
 
+        self._enable_mouse_tracking(self)
+        QApplication.instance().installEventFilter(self)
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        new_width = max(self.width() -2, WIDTH)
+        self.projet_p.central_widget.setFixedWidth(new_width)
+
+    def _enable_mouse_tracking(self, widget: QWidget):
+        """Active le mouse tracking récursivement : sans ça, les enfants ne
+        génèrent aucun événement de survol (nécessaire pour détecter les
+        bords même quand aucun bouton n'est enfoncé)."""
+        widget.setMouseTracking(True)
+        for child in widget.findChildren(QWidget):
+            child.setMouseTracking(True)
+
+    def eventFilter(self, obj, event):
         if self.isMaximized():
-            self.projet_p.central_widget.setFixedWidth(self.width())
-        else:
-            self.projet_p.central_widget.setFixedWidth(WIDTH)
+            return super().eventFilter(obj, event)
+
+        if event.type() in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove):
+            local_pos = self.mapFromGlobal(event.globalPosition().toPoint())
+            edges = self._edge_at(local_pos)
+
+            if (event.type() == QEvent.Type.MouseButtonPress
+                    and event.button() == Qt.MouseButton.LeftButton
+                    and edges):
+                self.windowHandle().startSystemResize(edges)
+                return True
+
+            if event.type() == QEvent.Type.MouseMove and not event.buttons():
+                self.setCursor(self._cursor_for_edge(edges))
+
+        return super().eventFilter(obj, event)
+
+    def _edge_at(self, pos):
+        rect = self.rect()
+        edges = Qt.Edge(0)
+        if pos.x() <= BORDER_WIDTH:
+            edges |= Qt.Edge.LeftEdge
+        elif pos.x() >= rect.width() - BORDER_WIDTH:
+            edges |= Qt.Edge.RightEdge
+        if pos.y() <= BORDER_WIDTH:
+            edges |= Qt.Edge.TopEdge
+        elif pos.y() >= rect.height() - BORDER_WIDTH:
+            edges |= Qt.Edge.BottomEdge
+        return edges
+
+    def _cursor_for_edge(self, edges):
+        mapping = {
+            Qt.Edge.LeftEdge: Qt.CursorShape.SizeHorCursor,
+            Qt.Edge.RightEdge: Qt.CursorShape.SizeHorCursor,
+            Qt.Edge.TopEdge: Qt.CursorShape.SizeVerCursor,
+            Qt.Edge.BottomEdge: Qt.CursorShape.SizeVerCursor,
+            Qt.Edge.TopEdge | Qt.Edge.LeftEdge: Qt.CursorShape.SizeFDiagCursor,
+            Qt.Edge.BottomEdge | Qt.Edge.RightEdge: Qt.CursorShape.SizeFDiagCursor,
+            Qt.Edge.TopEdge | Qt.Edge.RightEdge: Qt.CursorShape.SizeBDiagCursor,
+            Qt.Edge.BottomEdge | Qt.Edge.LeftEdge: Qt.CursorShape.SizeBDiagCursor,
+        }
+        return mapping.get(edges, Qt.CursorShape.ArrowCursor)
 
 
 class ProjetP(QFrame):
