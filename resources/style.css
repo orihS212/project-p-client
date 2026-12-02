@@ -90,6 +90,8 @@ QMenu#PlayerSelectorMenu {
 
 
 QLabel {
+    /* Couleur explicite : sinon le texte suit le thème de Windows (noir en mode clair). */
+    color: #ffffff;
     background: none;
     margin: 0px;
     padding: 0px;
