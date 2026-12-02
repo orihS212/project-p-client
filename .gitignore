@@ -8,3 +8,7 @@ __pycache__/
 # JetBrains
 .idea/
 
+
+# PyInstaller
+build/
+dist/
