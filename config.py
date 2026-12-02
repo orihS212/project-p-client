@@ -12,5 +12,6 @@ else:
 
 load_dotenv(BASE_DIR / ".env")
 
-DATABASE_URL: str = os.environ.get("DATABASE_URL")
+SUPABASE_URL: str = os.environ.get("SUPABASE_URL")
+SUPABASE_ANON_KEY: str = os.environ.get("SUPABASE_ANON_KEY")
 CACHE_DIR: Path = Path.home() / ".projetp" / "cache" / "images"

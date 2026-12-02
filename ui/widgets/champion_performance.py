@@ -37,7 +37,7 @@ class ChampionPerformance(QWidget):
         lbl_champion_name.setObjectName("ChampionName")
         grid_layout.addWidget(lbl_champion_name, 0, 1)
 
-        lbl_avg_kda = QLabel(f"{data['avg_kda']} KDA")
+        lbl_avg_kda = QLabel(f"{data['avg_kda']:.2f} KDA")
         lbl_avg_kda.setObjectName("AverageKDA")
         grid_layout.addWidget(lbl_avg_kda, 1, 1)
 
