@@ -5,7 +5,7 @@ from PySide6.QtGui import QIcon
 from constants.paths import LOGO_PATH, TITLE_LOGO_PATH
 from db.queries import (
     get_player, get_match_history, get_random_player,
-    get_champion_performance_sr, get_all_players, get_player_ranks,
+    get_champion_performance_sr, get_all_players, get_player_ranks, preload_icons, preload_queues,
 )
 from services.image_loader import ImageLoader
 from ui.db_worker import _run_worker
@@ -162,9 +162,16 @@ class ProjetP(QFrame):
 
         self._loading_db_tasks = 3
 
-        _run_worker(get_match_history, self.on_matches_loaded, self.puuid, 20)
+        _run_worker(self._fetch_match_history, self.on_matches_loaded, self.puuid, 20)
         _run_worker(get_champion_performance_sr, self.on_champion_perf_loaded, self.puuid)
         _run_worker(get_player_ranks, self.on_ranks_loaded, self.puuid)
+
+    @staticmethod
+    def _fetch_match_history(puuid: str, limit: int) -> list[dict]:
+        """Exécuté dans un worker : précharge icônes et queues puis récupère les matchs."""
+        preload_icons()
+        preload_queues()
+        return get_match_history(puuid, limit)
 
     def on_ranks_loaded(self, ranks: dict):
         solo = ranks.get("RANKED_SOLO_5x5")

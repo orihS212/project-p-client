@@ -1,4 +1,5 @@
 """Requêtes de lecture utilisées par l'UI."""
+import threading
 
 from sqlalchemy import select, func, cast, Numeric, Integer
 import requests
@@ -12,6 +13,9 @@ from db.models import (
 
 PARTICIPANTS_TABLES = [summoner_rift_table, aram_table, arena_table]
 _queues_index: dict[int, dict] = {}
+_queues_lock = threading.Lock()
+_icons: dict[str, dict[int, str]] = {}
+_icons_lock = threading.Lock()
 
 
 def get_random_player() -> dict:
@@ -93,45 +97,48 @@ def get_match_participants(match_id: str, queue_id: int) -> list[dict]:
 
     return []
 
+def preload_icons() -> None:
+    """Charge en mémoire, une seule fois, les URLs des icônes (sorts, runes, augments)."""
+    with _icons_lock:
+        if _icons:
+            return
+        with ENGINE.connect() as conn:
+            for kind, id_col, url_col in (
+                ("spells", summoner_spells_table.c.id, summoner_spells_table.c.icon_url),
+                ("runes", runes_reforged_table.c.id, runes_reforged_table.c.icon_url),
+                ("augments", augments_table.c.id, augments_table.c.icon_large_url),
+            ):
+                _icons[kind] = dict(conn.execute(select(id_col, url_col)).all())
+
+def _get_icon(kind: str, icon_id: int) -> str:
+    preload_icons()
+    return _icons[kind].get(icon_id) or ""
+
 def get_summoner_spell_icon(summoner_spell_id: int) -> str:
     """Retourne l'URL du sort d'invocateur correspondant à l'ID fourni."""
-    with ENGINE.connect() as conn:
-        row = conn.execute(
-            select(summoner_spells_table.c.icon_url)
-            .where(summoner_spells_table.c.id == summoner_spell_id)
-        ).scalar()
-    return row or ""
+    return _get_icon("spells", summoner_spell_id)
 
 def get_rune_icon(rune_id: int) -> str:
     """Retourne l'URL de l'icône de la rune correspondant à l'ID fourni."""
-    with ENGINE.connect() as conn:
-        row = conn.execute(
-            select(runes_reforged_table.c.icon_url)
-            .where(runes_reforged_table.c.id == rune_id)
-        ).scalar()
-    return row or ""
+    return _get_icon("runes", rune_id)
 
 def get_augment_icon(augment_id: int) -> str:
     """Retourne l'URL de l'icône (large) de l'augment correspondant à l'ID fourni."""
-    with ENGINE.connect() as conn:
-        row = conn.execute(
-            select(augments_table.c.icon_large_url)
-            .where(augments_table.c.id == augment_id)
-        ).scalar()
-    return row or ""
+    return _get_icon("augments", augment_id)
 
-def _load_queues() -> None:
-    """Charge et met en cache mémoire l'index des queues depuis CDragon."""
+def preload_queues() -> None:
+    """Charge et met en cache mémoire, une seule fois, l'index des queues depuis CDragon."""
     global _queues_index
-    if _queues_index:
-        return
-    response = requests.get(CDragon.QUEUES_URL, timeout=10)
-    response.raise_for_status()
-    _queues_index = {d["id"]: d for d in response.json()}
+    with _queues_lock:
+        if _queues_index:
+            return
+        response = requests.get(CDragon.QUEUES_URL, timeout=10)
+        response.raise_for_status()
+        _queues_index = {d["id"]: d for d in response.json()}
 
 def get_mode_from_queue(queue_id: int) -> str | None:
     """Retourne le nom du mode correspondant à l'ID fourni."""
-    _load_queues()
+    preload_queues()
     queue = _queues_index.get(queue_id)
     return queue.get("name") if queue else None
 
