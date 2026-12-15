@@ -1,4 +1,6 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QScrollArea, QFrame, QApplication
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QScrollArea, QFrame, QApplication, QMessageBox,
+)
 from PySide6.QtCore import Qt, QEvent
 from PySide6.QtGui import QIcon
 
@@ -7,6 +9,7 @@ from db.queries import (
     get_player, get_match_history, get_random_player,
     get_champion_performance_sr, get_all_players, get_player_ranks, preload_icons, preload_queues,
 )
+from services.ddragon import get_latest_version
 from services.image_loader import ImageLoader
 from ui.db_worker import _run_worker
 from ui.widgets.champion_performance import ChampionPerformance
@@ -134,8 +137,12 @@ class ProjetP(QFrame):
         self.image_loader = ImageLoader()
         self.image_loader.idle.connect(self._check_loading_finished)
 
-        r = get_random_player()
-        self.load_player_data(r["gameName"], r["tagLine"])
+        self.loading_overlay.start()
+        _run_worker(get_random_player, self._on_random_player_loaded, on_error=self._on_load_error)
+
+    def _on_random_player_loaded(self, player: dict):
+        # Méthode et non lambda : un signal venant d'un worker n'atteint pas toujours une lambda.
+        self.load_player_data(player["gameName"], player["tagLine"])
 
     def load_player_data(self, game_name: str, tag_line: str):
         """Charge les données d'un joueur et affiche ses dernières parties."""
@@ -143,9 +150,16 @@ class ProjetP(QFrame):
 
         self._loading_db_tasks = 1
 
-        _run_worker(get_player, self.on_player_loaded, game_name, tag_line)
+        _run_worker(self._fetch_player, self.on_player_loaded, game_name, tag_line,
+                    on_error=self._on_load_error)
 
-    def on_player_loaded(self, player: dict):
+    @staticmethod
+    def _fetch_player(game_name: str, tag_line: str) -> tuple[dict | None, list[dict]]:
+        """Exécuté dans un worker : le joueur demandé et la liste des joueurs pour le menu."""
+        return get_player(game_name, tag_line), get_all_players()
+
+    def on_player_loaded(self, result: tuple[dict | None, list[dict]]):
+        player, players = result
         if not player:
             print("Joueur non trouvé en DB.")
             self.loading_overlay.stop()
@@ -155,22 +169,35 @@ class ProjetP(QFrame):
         if hasattr(self, "summoner_widget"):
             self.summoner_widget.deleteLater()
 
-        players = get_all_players()
         self.summoner_widget = Summoner(player, players)
         self.summoner_widget.player_selected.connect(self.load_player_data)
         self.summoner_layout.addWidget(self.summoner_widget)
 
         self._loading_db_tasks = 3
 
-        _run_worker(self._fetch_match_history, self.on_matches_loaded, self.puuid, 20)
-        _run_worker(get_champion_performance_sr, self.on_champion_perf_loaded, self.puuid)
-        _run_worker(get_player_ranks, self.on_ranks_loaded, self.puuid)
+        _run_worker(self._fetch_match_history, self.on_matches_loaded, self.puuid, 20,
+                    on_error=self._on_load_error)
+        _run_worker(get_champion_performance_sr, self.on_champion_perf_loaded, self.puuid,
+                    on_error=self._on_load_error)
+        _run_worker(get_player_ranks, self.on_ranks_loaded, self.puuid,
+                    on_error=self._on_load_error)
+
+    def _on_load_error(self, message: str):
+        """Arrête le chargement et prévient l'utilisateur, une seule fois par chargement."""
+        if not self.loading_overlay.isVisible():
+            return
+        self.loading_overlay.stop()
+        QMessageBox.warning(
+            self, "Projet Prupru",
+            "Impossible de charger les données.\nVérifie ta connexion internet, puis réessaie.",
+        )
 
     @staticmethod
     def _fetch_match_history(puuid: str, limit: int) -> list[dict]:
-        """Exécuté dans un worker : précharge icônes et queues puis récupère les matchs."""
+        """Exécuté dans un worker : précharge icônes, queues et version du jeu, puis récupère les matchs."""
         preload_icons()
         preload_queues()
+        get_latest_version()  # mise en cache, sinon la création des cartes la télécharge dans le thread de l'UI
         return get_match_history(puuid, limit)
 
     def on_ranks_loaded(self, ranks: dict):

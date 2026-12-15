@@ -22,9 +22,11 @@ class DBWorker(QRunnable):
         except Exception as e:
             self.signals.error.emit(str(e))
 
-def _run_worker(fn: Callable, callback: Callable, *args, **kwargs):
-    """Lance un DBWorker dans le QThreadPool global."""
+def _run_worker(fn: Callable, callback: Callable, *args, on_error: Callable | None = None, **kwargs):
+    """Lance un DBWorker dans le QThreadPool global. on_error(message) est appelé en cas d'échec."""
     worker = DBWorker(fn, *args, **kwargs)
     worker.signals.finished.connect(callback)
     worker.signals.error.connect(lambda e: print(f"Erreur DB [{fn.__name__}]: {e}"))
+    if on_error is not None:
+        worker.signals.error.connect(on_error)
     QThreadPool.globalInstance().start(worker)
