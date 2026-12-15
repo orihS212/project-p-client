@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout
-from PySide6.QtCore import Qt, QEvent, QTimer
+from PySide6.QtCore import Qt, QTimer
 
 
 class LoadingOverlay(QWidget):
@@ -19,11 +19,6 @@ class LoadingOverlay(QWidget):
         layout.addWidget(self.text)
 
         self.hide()
-
-    def eventFilter(self, obj, event):
-        if obj is self.parentWidget() and event.type() == QEvent.Type.Resize:
-            self.setGeometry(self.parentWidget().rect())
-        return super().eventFilter(obj, event)
 
     def _sync_geometry(self):
         parent = self.parentWidget()

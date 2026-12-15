@@ -22,7 +22,3 @@ def champion_icon(champion_name: str) -> str:
 def item_icon(item_id: str) -> str:
     version = get_latest_version()
     return f"{DDragon.BASE}/cdn/{version}/img/item/{item_id}.png"
-
-def profile_icon(icon_id: str) -> str:
-    version = get_latest_version()
-    return f"{DDragon.BASE}/cdn/{version}/img/profileicon/.png"
